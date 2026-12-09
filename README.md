@@ -64,6 +64,25 @@ The connection settings come from `.env` or environment variables, with environm
 
 The seeder only runs on an empty database and otherwise exits without changing anything. To seed again, reset the database with `docker compose down -v`.
 
+## Altering the schema
+
+`ddl_alter.sql` changes the structure and constraints of the database to meet modified business rules, and moves the existing data to the new structure.
+
+Run it after seeding, because it fills the new role tables using an existing `Editor` and the seeder only works with the original schema. In Docker:
+
+```bash
+docker compose run --rm --build seeder        # seed first
+docker compose run --rm migrate               # then alter the schema
+```
+
+The `migrate` service is in the `migrate` profile, so `docker compose up` does not start it. It runs the script with `psql` inside the Docker network. Locally, with `psql` installed, you can run it yourself instead:
+
+```bash
+psql -h localhost -p 5432 -U postgres -d football -v ON_ERROR_STOP=1 -f ddl_alter.sql
+```
+
+The script runs in one transaction, so if any statement fails nothing is changed. It can only be applied once: a second run fails on the columns it already added. To start over, reset the database with `docker compose down -v` and seed it again.
+
 ## Access
 
 These are the default addresses. If you set `DB_PORT` or `ADMINER_PORT`, use those ports instead.
