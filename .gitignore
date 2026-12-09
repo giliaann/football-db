@@ -1,2 +1,10 @@
 # .env
 .env
+
+# maven
+target/
+
+# IntelliJ
+.idea/
+
+docs
