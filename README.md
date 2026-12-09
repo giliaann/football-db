@@ -1,6 +1,18 @@
 # Football Competitions Database
 
-PostgreSQL database for managing football competitions, with Adminer as a web UI. The schema from `ddl_script.sql` is loaded when the database is first created.
+The relational database was developed as part of a university course on database design. Some design decisions were dictated by the course curriculum.
+The implemented database stores information about match details, football teams, and their players and coaches.
+
+Administrators and editors with `different access levels` can edit, read and delete the sports data.
+The database can hold detailed match information, including live updates on how a match is going. It can also store detailed information about the players themselves, including their history of transfers between clubs and their individual performance in single matches and across whole seasons or competitions.
+
+The database is implemented in `PostgreSQL` 16, with `Adminer` as a web UI. Both run in Docker containers managed by Docker Compose. The seeder that fills the database with test data is written in `Java` 21 and built with `Maven`. It uses `Hibernate` through the `JPA API`, the PostgreSQL JDBC driver, and `Datafaker` to generate the data.
+
+## Entity Diagram
+
+![Entity diagram](entity_diagram.svg)
+
+*Entities added by the schema modification are marked in blue. The relationships between each entity and `Editor` are left out for readability.*
 
 ## Setup
 
@@ -33,19 +45,17 @@ Stop the containers and delete the data:
 docker compose down -v
 ```
 
-The schema is only applied to an empty database, so use `down -v` after changing `ddl_script.sql`.
-
 ## Seeding data
 
 The seeder fills an empty database with random but consistent football data from June 2024 to 1 November 2026: real competitions, clubs and stadiums, with fictional people and matches. It uses Hibernate through the JPA API. The same seed always gives the same data; the seed is optional and defaults to 42. `seeder_specification.md` describes its rules and classes.
 
-### In Docker (recommended)
+### In Docker
 
-Only Docker is needed. The seeder is built and run in a container with the same JDK and Maven for everyone, and it connects to the `db` service inside the Docker network:
+Only Docker is needed. The seeder is built and run in a container with the proper JDK version and Maven, and it connects to the `db` service inside the Docker network:
 
 ```bash
 docker compose run --rm --build seeder        # seed 42
-docker compose run --rm --build seeder 7      # another seed
+docker compose run --rm --build seeder 7      # seed 7
 ```
 
 `run` starts the database if it is not running and waits until the schema is loaded. `--build` rebuilds the image after code changes; Docker's cache makes this quick when nothing changed. The seeder is in the `seed` profile, so `docker compose up` does not start it.
@@ -57,12 +67,24 @@ This requires JDK 21 or newer; Maven is downloaded automatically by the wrapper.
 ```bash
 docker compose up -d
 ./mvnw compile exec:java                      # seed 42
-./mvnw compile exec:java -Dexec.args="7"      # another seed
+./mvnw compile exec:java -Dexec.args="7"      # seed 7
 ```
 
 The connection settings come from `.env` or environment variables, with environment variables taking precedence. `POSTGRES_DB` and `POSTGRES_PASSWORD` are required. `DB_HOST`, `DB_PORT` and `DB_USER` default to `localhost`, `5432` and `postgres`. The seeder and `docker-compose.yml` read the same `DB_PORT`, so one value in `.env` sets both.
 
 The seeder only runs on an empty database and otherwise exits without changing anything. To seed again, reset the database with `docker compose down -v`.
+
+## Analytical queries
+
+15 analytical queries were written for the database before the schema was altered, so they work on the original schema. They are in the `queries` directory. Each query was analysed with `EXPLAIN` and `EXPLAIN ANALYZE` and then optimised where possible; the optimised versions are in `queries/optimized`.
+
+To check how indexes affect the execution time of the queries, `indexes.sql` adds indexes to the tables. It can be run on a seeded database, after which the queries can be analysed again.
+
+Examples of the queries:
+
+- `p_half_time_full_time.sql`: shows, from the home team's point of view, how often a half-time lead is turned into a win and how often the result is reversed.
+- `k_player_hat_tricks_k.sql`: finds players who scored at least three goals in one match and ranks them by the number of hat-tricks.
+- `j_home_advantage_analysis.sql`: compares the points and goals that teams earn at home and away in league matches, and labels each team by how much it depends on playing at home.
 
 ## Altering the schema
 
@@ -81,11 +103,11 @@ The `migrate` service is in the `migrate` profile, so `docker compose up` does n
 psql -h localhost -p 5432 -U postgres -d football -v ON_ERROR_STOP=1 -f ddl_alter.sql
 ```
 
-The script runs in one transaction, so if any statement fails nothing is changed. It can only be applied once: a second run fails on the columns it already added. To start over, reset the database with `docker compose down -v` and seed it again.
+The script runs in one transaction, so if any statement fails nothing is changed. It can only be applied once: a second run fails on the columns it already added. 
 
 ## Access
 
 These are the default addresses. If you set `DB_PORT` or `ADMINER_PORT`, use those ports instead.
 
 - PostgreSQL: `localhost:5432`
-- Adminer: <http://localhost:8080> (System: `PostgreSQL`, Server: `db`, Username: `postgres`, and the password and database from `.env`). The server stays `db` whatever `DB_PORT` is set to, because Adminer connects inside the Docker network.
+- Adminer: <http://localhost:8080> (System: `PostgreSQL`, Server: `db`, Username: `postgres`, and the password and database from `.env`). 
