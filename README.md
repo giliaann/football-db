@@ -6,7 +6,7 @@ The implemented database stores information about match details, football teams,
 Administrators and editors with `different access levels` can edit, read and delete the sports data.
 The database can hold detailed match information, including live updates on how a match is going. It can also store detailed information about the players themselves, including their history of transfers between clubs and their individual performance in single matches and across whole seasons or competitions.
 
-The database is implemented in `PostgreSQL` 16, with `Adminer` as a web UI. Both run in Docker containers managed by Docker Compose. The seeder that fills the database with test data is written in `Java` 21 and built with `Maven`. It uses `Hibernate` through the `JPA API`, the PostgreSQL JDBC driver, and `Datafaker` to generate the data.
+The database is implemented in `PostgreSQL` 16, with `Adminer` as a web UI. Both run in `Docker` containers managed by `Docker Compose`. The seeder that fills the database with test data is written in `Java` 21 and built with `Maven`. It uses `Hibernate` through the `JPA API`, the PostgreSQL JDBC driver, and `Datafaker` to generate the data.
 
 ## Entity Diagram
 
@@ -97,12 +97,7 @@ docker compose run --rm --build seeder        # seed first
 docker compose run --rm migrate               # then alter the schema
 ```
 
-The `migrate` service is in the `migrate` profile, so `docker compose up` does not start it. It runs the script with `psql` inside the Docker network. Locally, with `psql` installed, you can run it yourself instead:
-
-```bash
-psql -h localhost -p 5432 -U postgres -d football -v ON_ERROR_STOP=1 -f ddl_alter.sql
-```
-
+The `migrate` service is in the `migrate` profile, so `docker compose up` does not start it.
 The script runs in one transaction, so if any statement fails nothing is changed. It can only be applied once: a second run fails on the columns it already added. 
 
 ## Access
