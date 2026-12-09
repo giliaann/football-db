@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Fills an empty database with random but consistent football data from June 2024 to 1 November
- * 2026. The same seed gives the same data. See specyfikacja_seedera.md.
+ * 2026. The same seed gives the same data. See seeder_specification.md.
  *
  * <p>Everything that does not depend on results is decided first: squads in every season, coaches,
  * injuries and the date template. Only then are the matches played, one edition after another.

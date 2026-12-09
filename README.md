@@ -37,7 +37,7 @@ The schema is only applied to an empty database, so use `down -v` after changing
 
 ## Seeding data
 
-The seeder fills an empty database with random but consistent football data from June 2024 to 1 November 2026: real competitions, clubs and stadiums, with fictional people and matches. It uses Hibernate through the JPA API. The same seed always gives the same data; the seed is optional and defaults to 42. `specyfikacja_seedera.md` describes its rules and classes.
+The seeder fills an empty database with random but consistent football data from June 2024 to 1 November 2026: real competitions, clubs and stadiums, with fictional people and matches. It uses Hibernate through the JPA API. The same seed always gives the same data; the seed is optional and defaults to 42. `seeder_specification.md` describes its rules and classes.
 
 ### In Docker (recommended)
 
